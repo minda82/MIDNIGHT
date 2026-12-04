@@ -1,0 +1,10 @@
+{
+  "name": "MIDNIGHT — Play after dark",
+  "short_name": "MIDNIGHT",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "orientation": "portrait",
+  "icons": []
+}

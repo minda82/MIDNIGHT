@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIDNIGHT">
+<link rel="manifest" href="manifest.json">
+<title>MIDNIGHT — Play after dark</title>
+<style>
+:root{--bg:#08090d;--panel:#11131b;--panel2:#171a24;--line:#282b38;--muted:#85899b;--white:#f4f5fb;--violet:#a78bfa;--cyan:#79d8dc;--gold:#e6c98c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+body{background:radial-gradient(ellipse at 50% -15%,#25203a 0%,#10111a 35%,#08090d 72%);min-height:100svh;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{max-width:520px;margin:auto;min-height:100svh;padding:env(safe-area-inset-top) 20px calc(94px + env(safe-area-inset-bottom));position:relative}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff0d}
+.brand{font-size:16px;letter-spacing:.28em;font-weight:800}.brand span{color:var(--violet)}
+.header-right{font-size:11px;color:var(--muted);letter-spacing:.12em}
+.screen{display:none;padding-top:26px;animation:fade .25s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:10px;letter-spacing:.22em;color:var(--violet);font-weight:700}
+h1{font-size:34px;line-height:1.18;letter-spacing:-.04em;margin:12px 0 8px}
+.sub{color:var(--muted);font-size:13px;line-height:1.8}
+.hero{margin-top:24px;padding:22px;border:1px solid #a78bfa35;border-radius:24px;background:linear-gradient(145deg,#1d1a2c,#11131b 68%);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #a78bfa22;border-radius:50%;right:-70px;top:-80px;box-shadow:0 0 0 22px #a78bfa08,0 0 0 48px #a78bfa06}
+.hero-label{font-size:10px;letter-spacing:.18em;color:#c7b7ff}
+.hero-title{font-size:26px;font-weight:750;margin:12px 0 6px;letter-spacing:-.04em}
+.hero p{font-size:12px;color:#a9aabd;margin:0 0 18px}
+.primary{width:100%;padding:16px;border-radius:15px;background:linear-gradient(100deg,#a78bfa,#7864c9);color:#100d1b;font-weight:800;letter-spacing:.04em;box-shadow:0 8px 28px #8b70e633}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 13px}
+.section-head b{font-size:14px}.section-head span{font-size:10px;color:var(--muted);letter-spacing:.12em}
+.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game-card{background:linear-gradient(145deg,#191c28,#10121a);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;min-height:145px;transition:.15s}
+.game-card:active{transform:scale(.98);border-color:#a78bfa}
+.game-icon{font-size:25px;margin-bottom:16px}.game-card b{display:block;font-size:14px}.game-card small{display:block;color:var(--muted);font-size:10px;margin-top:6px}
+.idle-card{margin-top:14px;padding:18px;border:1px solid #c5a66a45;border-radius:20px;background:linear-gradient(140deg,#211d18,#12131a 70%);box-shadow:inset 0 1px #ffffff08}.idle-top{display:flex;justify-content:space-between;align-items:center}.idle-top b{display:block;font-size:15px;margin-top:6px}.idle-badge{font-size:8px;letter-spacing:.14em;color:var(--gold);border:1px solid #b99a5b55;border-radius:20px;padding:6px 8px}.coin-line{display:flex;align-items:baseline;gap:8px;margin:16px 0 6px}.coin-line strong{font-size:34px;color:var(--gold);font-variant-numeric:tabular-nums}.coin-line span{font-size:9px;letter-spacing:.16em;color:#aaa08d}.idle-meta{display:flex;gap:18px;color:var(--muted);font-size:10px}.idle-meta b{color:#e6c98c}.idle-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.idle-button,.idle-upgrade{border-radius:12px;padding:13px 8px;font-size:11px;font-weight:750}.idle-button{background:linear-gradient(100deg,#c8a86b,#8d7040);color:#17120a}.idle-upgrade{background:#28231c;border:1px solid #9d805044;color:#e8d4aa}.idle-note{font-size:9px;color:#928b7c;margin-top:12px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}
+.stat{background:#11131b;border:1px solid var(--line);border-radius:14px;padding:13px 10px}
+.stat strong{font-size:20px;display:block}.stat small{font-size:9px;color:var(--muted);letter-spacing:.12em}
+.bottom{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:#0b0c12ed;backdrop-filter:blur(20px);border-top:1px solid #ffffff12;display:flex;justify-content:space-around}
+.nav{background:none;color:#777b8d;font-size:10px;letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 18px}
+.nav .ico{font-size:19px}.nav.active{color:var(--violet)}
+.game-top{display:flex;justify-content:space-between;align-items:center}
+.back{background:#191b26;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px}
+.game-title{font-size:23px;margin:22px 0 5px}
+.play-panel{margin-top:20px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(145deg,#171a25,#0e1017);padding:20px}
+.timer-row{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.timer{font-size:30px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.big-number{font-size:62px;font-weight:800;text-align:center;letter-spacing:.08em;margin:26px 0;color:#e8e5f5}
+.instruction{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;min-height:42px}
+.tap-area{height:190px;margin-top:18px;border-radius:18px;background:radial-gradient(circle at center,#34284f,#191626 52%,#11131b);border:1px solid #a78bfa55;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;touch-action:manipulation;user-select:none}
+.tap-area:active{filter:brightness(1.25)}.tap-area .orb{width:66px;height:66px;border-radius:50%;border:2px solid #c5adff;box-shadow:0 0 28px #a78bfa88,inset 0 0 22px #a78bfa44}
+.tap-area span{font-size:10px;letter-spacing:.2em;color:#d6caff}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.choice{background:#1a1d29;border:1px solid #343747;border-radius:14px;padding:18px 10px;font-size:18px;font-weight:700}
+.choice:active{background:#33284e;border-color:var(--violet)}
+.result{text-align:center;padding:30px 12px}.result .score{font-size:56px;font-weight:850;color:var(--gold);margin:12px 0}
+.result h2{font-size:23px}.result p{color:var(--muted);font-size:12px;line-height:1.8}
+.secondary{width:100%;padding:15px;border:1px solid #48405e;background:#1b1828;border-radius:14px;margin-top:10px;font-weight:700}
+.profile-card{background:linear-gradient(145deg,#1c1a2a,#11131b);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:20px}
+.profile-level{display:flex;justify-content:space-between;align-items:end}.level{font-size:38px;font-weight:800;color:var(--violet)}
+.progress{height:6px;background:#292b38;border-radius:9px;margin-top:16px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#8066d2,#b8a1ff);width:0%}
+.achievement{display:flex;gap:13px;align-items:center;padding:14px 0;border-bottom:1px solid #ffffff0c}.achievement .medal{font-size:22px}.achievement b{font-size:12px}.achievement small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.toast{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-20px);opacity:0;background:#29233b;border:1px solid #a78bfa66;border-radius:12px;padding:11px 16px;font-size:12px;z-index:10;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:520px){.app{border-left:1px solid #ffffff0a;border-right:1px solid #ffffff0a}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">MID<span>NIGHT</span></div><div class="header-right">PLAY AFTER DARK　✦</div></header>
+<main>
+<section id="home" class="screen active">
+<div class="eyebrow">WELCOME TO YOUR HIDEOUT</div>
+<h1>退屈な夜に、<br>終わりはない。</h1>
+<div class="sub">ほんの少しの時間で、頭を切り替えよう。<br>今夜のチャレンジが待っている。</div>
+<div class="hero">
+<div class="hero-label">✦　TONIGHT'S FEATURE</div>
+<div class="hero-title">反射神経テスト</div>
+<p>光った瞬間を見逃すな。君の限界は何ミリ秒？</p>
+<button class="primary" onclick="startReaction()">チャレンジを始める　→</button>
+</div>
+<div class="idle-card">
+ <div class="idle-top"><div><div class="eyebrow">MIDNIGHT INDUSTRIES</div><b>ナイトファクトリー</b></div><span class="idle-badge">AUTO INCOME</span></div>
+ <div class="coin-line"><strong id="coinBalance">0</strong><span> NIGHT COINS</span></div>
+ <div class="idle-meta"><span>毎秒 <b id="coinRate">1</b> コイン</span><span>施設 Lv.<b id="mineLevel">1</b></span></div>
+ <div class="idle-actions"><button class="idle-button" onclick="claimIdle()">放置報酬を受け取る</button><button class="idle-upgrade" onclick="upgradeMine()">施設を強化 <span id="upgradeCost">100</span> ◈</button></div>
+ <div class="idle-note" id="idleNote">アプリを閉じている間も、最大8時間分のコインが貯まります。</div>
+</div>
+<div class="section-head"><b>ゲームルーム</b><span>SELECT A GAME</span></div>
+<div class="game-grid">
+<button class="game-card" onclick="startReaction()"><div class="game-icon">◉</div><b>反射神経</b><small>光ったらタップ。速さを競え。</small></button>
+<button class="game-card" onclick="startMemory()"><div class="game-icon">▦</div><b>数字記憶</b><small>一瞬の数字を覚えられるか。</small></button>
+<button class="game-card" onclick="startFocus()"><div class="game-icon">◇</div><b>色彩判断</b><small>文字ではなく色を見抜け。</small></button>
+<button class="game-card" onclick="dailyChallenge()"><div class="game-icon">✧</div><b>今日の運試し</b><small>今日だけのランダムミッション。</small></button>
+</div>
+<div class="stats">
+<div class="stat"><strong id="homeBest">—</strong><small>BEST SCORE</small></div>
+<div class="stat"><strong id="homePlays">0</strong><small>PLAYS</small></div>
+<div class="stat"><strong id="homeLevel">1</strong><small>LEVEL</small></div>
+</div>
+</section>
+<section id="play" class="screen">
+<div class="game-top"><button class="back" onclick="goHome()">← 戻る</button><div class="eyebrow">GAME SESSION</div></div>
+<div id="playContent"></div>
+</section>
+<section id="profile" class="screen">
+<div class="eyebrow">YOUR RECORD</div><h1>プレイ記録</h1><div class="sub">積み重ねた挑戦が、君の記録になる。</div>
+<div class="profile-card">
+<div class="profile-level"><div><div class="eyebrow">CURRENT LEVEL</div><div class="level" id="levelNum">01</div></div><div style="text-align:right"><div class="eyebrow">TOTAL XP</div><b id="xpNum">0 XP</b></div></div>
+<div class="progress"><i id="xpBar"></i></div><div class="sub" style="margin-top:9px" id="xpNext">次のレベルまで 100 XP</div>
+</div>
+<div class="section-head"><b>統計</b><span>ALL TIME</span></div>
+<div class="stats"><div class="stat"><strong id="statPlays">0</strong><small>PLAYED</small></div><div class="stat"><strong id="statBest">—</strong><small>BEST</small></div><div class="stat"><strong id="statXP">0</strong><small>XP EARNED</small></div></div>
+<div class="section-head"><b>実績</b><span>ACHIEVEMENTS</span></div>
+<div id="achievements"></div>
+</section>
+</main>
+</div>
+<nav class="bottom">
+<button class="nav active" id="navHome" onclick="showScreen('home')"><span class="ico">⌂</span>ホーム</button>
+<button class="nav" id="navPlay" onclick="showScreen('home');toast('ゲームを選んでプレイしよう')"><span class="ico">◈</span>ゲーム</button>
+<button class="nav" id="navProfile" onclick="showScreen('profile')"><span class="ico">◎</span>記録</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('midnightData')||'{"plays":0,"xp":0,"best":null,"achievements":[],"coins":0,"mineLevel":1,"lastSeen":0,"totalEarned":0}');
+function save(){localStorage.setItem('midnightData',JSON.stringify(data));refresh()}
+// Offline idle economy: elapsed time is capped at 8 hours per visit.
+function idleRate(){return data.mineLevel*1}
+function idleCost(){return Math.floor(100*Math.pow(1.65,data.mineLevel-1))}
+function accrueOffline(){const now=Date.now();if(!data.lastSeen)data.lastSeen=now;const elapsed=Math.max(0,Math.min(8*60*60*1000,now-data.lastSeen));const earned=Math.floor(elapsed/1000*idleRate());data.coins=(data.coins||0)+earned;data.totalEarned=(data.totalEarned||0)+earned;data.pendingIdle=earned;data.lastSeen=now;localStorage.setItem('midnightData',JSON.stringify(data));}
+function claimIdle(){const n=data.pendingIdle||0;toast(n>0?`放置報酬 +${n} コイン`:'放置報酬はまだありません');data.pendingIdle=0;save()}
+function upgradeMine(){const cost=idleCost();if((data.coins||0)<cost){toast('コインが足りません');return}data.coins-=cost;data.mineLevel++;toast('施設をレベルアップ！');save()}
+function level(){return Math.floor(data.xp/100)+1}
+function refresh(){
+ $('coinBalance').textContent=(data.coins||0).toLocaleString('ja-JP');$('coinRate').textContent=idleRate();$('mineLevel').textContent=data.mineLevel||1;$('upgradeCost').textContent=idleCost().toLocaleString('ja-JP');if(data.pendingIdle>0)$('idleNote').textContent=`前回からの放置報酬 ${data.pendingIdle.toLocaleString('ja-JP')} コイン。受け取って施設を育てよう。`;
+ $('homeBest').textContent=data.best===null?'—':data.best;
+ $('homePlays').textContent=data.plays;$('homeLevel').textContent=level();
+ $('levelNum').textContent=String(level()).padStart(2,'0');$('xpNum').textContent=data.xp+' XP';
+ $('xpBar').style.width=(data.xp%100)+'%';$('xpNext').textContent='次のレベルまで '+(100-data.xp%100)+' XP';
+ $('statPlays').textContent=data.plays;$('statBest').textContent=data.best===null?'—':data.best;$('statXP').textContent=data.xp;
+ const items=[['初めの一歩','初めてゲームをプレイする',data.plays>=1,'✦'],['夜更かしビギナー','5回プレイする',data.plays>=5,'☾'],['挑戦者','10回プレイする',data.plays>=10,'◇'],['ハイスコア','スコア100以上を獲得',data.best>=100,'♛']];
+ $('achievements').innerHTML=items.map(x=>`<div class="achievement"><div class="medal" style="opacity:${x[2]?1:.25}">${x[3]}</div><div><b>${x[0]} ${x[2]?'✓':'🔒'}</b><small>${x[1]}</small></div></div>`).join('');
+}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));$('nav'+(id==='home'?'Home':id==='profile'?'Profile':'Play')).classList.add('active');if(id==='profile')refresh()}
+function goHome(){showScreen('home')}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function record(score,xp){data.plays++;data.xp+=xp;data.coins=(data.coins||0)+25;data.totalEarned=(data.totalEarned||0)+25;if(data.best===null||score>data.best)data.best=score;save()}
+function setGame(html){$('playContent').innerHTML=html;showScreen('play')}
+let reactionTimer=null, reactionStart=0, reactionState='idle';
+function startReaction(){
+ clearTimeout(reactionTimer);reactionState='wait';
+ setGame(`<div class="eyebrow">REFLEX / 01</div><div class="game-title">反射神経テスト</div><div class="sub">画面が紫からシアンに変わった瞬間、すぐにタップ。</div><div class="play-panel"><div class="timer-row"><span>YOUR REACTION</span><span class="timer" id="reactionTime">— ms</span></div><div class="tap-area" id="reactionPad" onclick="reactionTap()"><div class="orb"></div><span id="reactionText">準備ができたらタップ</span></div><p class="instruction" id="reactionHint">早押しは失格。合図が出るまで待とう。</p></div><button class="secondary" onclick="startReaction()">もう一度プレイ</button>`);
+ $('reactionPad').style.background='radial-gradient(circle at center,#34284f,#191626 52%,#11131b)';
+}
+function reactionTap(){
+ const pad=$('reactionPad');if(!pad)return;
+ if(reactionState==='wait'){reactionState='armed';$('reactionText').textContent='待機中…';$('reactionHint').textContent='シアンに変わるまで待って！';reactionTimer=setTimeout(()=>{if(reactionState!=='armed')return;reactionState='go';reactionStart=performance.now();pad.style.background='radial-gradient(circle at center,#174c50,#14282c 60%,#11131b)';pad.style.borderColor='#79d8dc';$('reactionText').textContent='NOW! TAP!';$('reactionHint').textContent='今だ！';},1200+Math.random()*3300);return}
+ if(reactionState==='armed'){clearTimeout(reactionTimer);reactionState='idle';$('reactionText').textContent='フライング！';$('reactionHint').textContent='早すぎる！もう一度挑戦しよう。';toast('フライング！');return}
+ if(reactionState==='go'){let ms=Math.round(performance.now()-reactionStart);reactionState='done';$('reactionTime').textContent=ms+' ms';$('reactionText').textContent='RESULT';$('reactionHint').textContent=ms<220?'驚異的な反応速度！':ms<300?'かなり速い！': 'ナイスチャレンジ！';let score=Math.max(1,Math.round(500-ms));record(score,Math.max(8,Math.round((500-ms)/8)));pad.onclick=null;setTimeout(()=>showResult('反射神経テスト',ms+' ms',score),700)}
+}
+function showResult(name,value,score){setGame(`<div class="result"><div class="eyebrow">SESSION COMPLETE</div><h2>${name}</h2><div class="score">${value}</div><p>スコア　${score}　·　XPを獲得しました。<br>記録はこの端末に保存されます。</p><button class="primary" onclick="startReaction()">もう一度挑戦</button><button class="secondary" onclick="goHome()">ホームへ戻る</button></div>`)}
+let memoryAnswer='',memoryTimer=null;
+function startMemory(){
+ clearTimeout(memoryTimer);memoryAnswer=String(Math.floor(1000+Math.random()*9000));
+ setGame(`<div class="eyebrow">MEMORY / 02</div><div class="game-title">数字記憶</div><div class="sub">表示される数字を覚えて、消えたら入力しよう。</div><div class="play-panel"><div class="timer-row"><span>MEMORY TEST</span><span id="memoryStatus">覚えて！</span></div><div class="big-number" id="memoryDigits">${memoryAnswer}</div><p class="instruction" id="memoryHint">数字はまもなく消える…</p><div id="memoryInput" style="display:none"><input id="answer" inputmode="numeric" maxlength="4" placeholder="4桁の数字" style="width:100%;padding:16px;border-radius:12px;border:1px solid #49435d;background:#0d0f16;color:white;font-size:22px;text-align:center;letter-spacing:.3em"><button class="primary" style="margin-top:12px" onclick="checkMemory()">答え合わせ</button></div></div>`);
+ memoryTimer=setTimeout(()=>{$('memoryDigits').textContent='????';$('memoryStatus').textContent='入力';$('memoryHint').textContent='覚えた数字を入力してね。';$('memoryInput').style.display='block';$('answer').focus()},2300);
+}
+function checkMemory(){let ok=$('answer').value===memoryAnswer;let score=ok?100:0;record(score,ok?20:5);setGame(`<div class="result"><div class="eyebrow">MEMORY RESULT</div><h2>${ok?'完璧な記憶力！':'惜しい、もう一歩。'}</h2><div class="score">${ok?'+20':' +5'} XP</div><p>正解は ${memoryAnswer} でした。<br>${ok?'見事に覚えていたね。':'次は集中して挑戦しよう。'}</p><button class="primary" onclick="startMemory()">もう一度挑戦</button><button class="secondary" onclick="goHome()">ホームへ戻る</button></div>`)}
+let focusCorrect='',focusTimeout=null;
+const colors=[['赤','RED','#ed6678'],['青','BLUE','#6e9cff'],['緑','GREEN','#72d6a0'],['黄','YELLOW','#e8c86d']];
+function startFocus(){
+ clearTimeout(focusTimeout);let word=colors[Math.floor(Math.random()*4)],ink=colors[Math.floor(Math.random()*4)];focusCorrect=ink[0];
+ setGame(`<div class="eyebrow">COLOR / 03</div><div class="game-title">色彩判断</div><div class="sub">文字の意味ではなく、文字そのものの色を選べ。</div><div class="play-panel"><div class="timer-row"><span>COLOR INSTINCT</span><span>ROUND 1 / 1</span></div><div class="big-number" id="colorWord" style="font-size:48px;color:${ink[2]}">${word[0]}</div><p class="instruction">この文字の「色」は何色？</p><div class="choice-grid">${colors.map(c=>`<button class="choice" onclick="checkFocus('${c[0]}')">${c[0]}</button>`).join('')}</div></div>`);
+}
+function checkFocus(answer){let ok=answer===focusCorrect;record(ok?100:0,ok?15:4);setGame(`<div class="result"><div class="eyebrow">COLOR RESULT</div><h2>${ok?'見抜いた！':'ひっかかった？'}</h2><div class="score">${ok?'+15':' +4'} XP</div><p>正解は ${focusCorrect}。<br>${ok?'直感が冴えているね。':'文字の意味に惑わされないで。'}</p><button class="primary" onclick="startFocus()">もう一度挑戦</button><button class="secondary" onclick="goHome()">ホームへ戻る</button></div>`)}
+function dailyChallenge(){let n=Math.floor(Math.random()*3);if(n===0)startReaction();else if(n===1)startMemory();else startFocus();toast('今日の運試し、スタート！')}
+accrueOffline();refresh();setInterval(()=>{data.lastSeen=Date.now();localStorage.setItem('midnightData',JSON.stringify(data));},15000);
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
